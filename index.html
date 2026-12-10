@@ -236,6 +236,8 @@
             color: #c62828;
             display: none;
         }
+        .example { cursor: pointer; text-decoration: underline dotted; }
+        .example:hover { color: #667eea; }
     </style>
 </head>
 <body>
@@ -260,9 +262,10 @@
                 
                 <div class="examples">
                     <h4>💡 Example Prompts:</h4>
-                    <p>"I have $1000 in crypto and need $400 for tuition, I want to be conservative"</p>
-                    <p>"Need $200 for books, I'm aggressive - want to keep my high-growth coins"</p>
-                    <p>"I have $800 and need $500 for emergency, what should I liquidate?"</p>
+                    <p class="example" tabindex="0" role="button">"I have $1000 in crypto and need $400 for tuition, I want to be conservative"</p>
+                    <p class="example" tabindex="0" role="button">"I have $600 and need $200 for books, I'm aggressive - want to keep my high-growth coins"</p>
+                    <p class="example" tabindex="0" role="button">"I have $800 and need $500 for an emergency, what should I liquidate?"</p>
+                    <p style="font-size:0.85em;margin-top:6px;">Click an example to try it.</p>
                 </div>
             </div>
             
@@ -294,7 +297,10 @@
 
     <script>
         // Agent URL: defaults to a locally running agent; override with ?api=https://your-tunnel.example
-        const ACTION_URL = new URLSearchParams(window.location.search).get('api') || 'http://localhost:8080';
+        // ?api=... wins; on the hosted site the API lives at /api on the same origin; opened as a file it calls a local agent.
+        const ACTION_URL = new URLSearchParams(window.location.search).get('api')
+            || (location.protocol.startsWith('http') && !['localhost', '127.0.0.1'].includes(location.hostname)
+                ? '/api/' : 'http://localhost:8080');
         
         async function analyzePortfolio() {
             const userInput = document.getElementById('userInput').value;
@@ -390,7 +396,7 @@
             
             // Rationale
             html += '<div class="rationale">';
-            html += '<strong>🧠 AI Reasoning:</strong><br>';
+            html += '<strong>🧠 Reasoning:</strong><br>';
             html += rationale;
             html += '</div>';
             
@@ -402,9 +408,12 @@
             }
             
             // Data sources
+            const pricing = data.pricing || {};
+            const priceList = Object.entries(pricing.prices || {})
+                .map(([s, p]) => `${s} $${Number(p).toLocaleString('en-US', {maximumFractionDigits: 2})}`).join(' · ');
             html += '<div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px; font-size: 0.9em; color: #666;">';
             html += '<strong>📡 Data Sources:</strong><br>';
-            html += '• Gemini Exchange (live crypto prices)<br>';
+            html += `• Prices: ${pricing.source || 'Gemini Exchange'}${priceList ? ' (' + priceList + ')' : ''}<br>`;
             html += '• Fetch.ai Agent (autonomous decision-making)<br>';
             html += '• Postman Flows (orchestration)';
             html += '</div>';
@@ -416,6 +425,16 @@
             result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
         
+        // Clicking an example fills the box and runs it.
+        document.querySelectorAll('.example').forEach(el => {
+            const run = () => {
+                document.getElementById('userInput').value = el.textContent.replace(/^"|"$/g, '');
+                analyzePortfolio();
+            };
+            el.addEventListener('click', run);
+            el.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+        });
+
         // Allow Enter key to submit
         document.getElementById('userInput').addEventListener('keydown', function(e) {
             if (e.key === 'Enter' && e.ctrlKey) {

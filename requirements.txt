@@ -1,6 +1,3 @@
+# Hosted web demo (Vercel). For the full Fetch.ai agent run: pip install -r fetch_agent/requirements.txt
 fastapi
-uvicorn
 pydantic>=2
-uagents>=0.26
-uagents-core
-python-dotenv

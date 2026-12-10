@@ -27,9 +27,21 @@ Plan: assets to sell, amounts, rationale, warnings
 The orchestration (prompt parsing with the Postman AI Agent block and the Gemini price lookup) lives in a Postman Flow,
 which is not stored in this repo. The agent in this repo also parses the prompt itself, so it runs on its own.
 
+## Try it online
+
+The web UI and the planning API run together on Vercel (free tier): `index.html` is the page and `api/index.py` serves
+the agent's FastAPI routes under `/api`. The demo portfolio is re-priced with live **Gemini exchange** prices on every
+request and scaled to the amount you say you hold. The hosted demo runs the planner without the uAgents runtime; the
+Fetch.ai agent itself still runs locally or on Agentverse (below).
+
+Deploy your own copy: import this repo at [vercel.com/new](https://vercel.com/new) and click Deploy. No settings or keys
+are needed. Optional environment variables: `AGENT_ADDRESS` (shown in API responses) and `LIVE_PRICES=0` to use the demo
+prices only.
+
 ## Repo layout
 
 ```
+api/index.py                       Vercel entry point: mounts the agent's API under /api
 fetch_agent/agent.py               FastAPI app + Fetch.ai uAgent: /, /plan, /chat, /health
 fetch_agent/mock_portfolio.json    demo portfolio (BTC, ETH, SOL; $1,500 total)
 fetch_agent/register_agentverse.py registers the agent's /chat endpoint on Agentverse (ASI:One chat protocol)
@@ -44,7 +56,7 @@ Requires Python 3.10+.
 git clone https://github.com/yuktaablitz/cryptoagent-cfo.git
 cd cryptoagent-cfo
 python3 -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r fetch_agent/requirements.txt
 cp .env.example .env
 cd fetch_agent && python agent.py                       # serves http://localhost:8080
 ```
